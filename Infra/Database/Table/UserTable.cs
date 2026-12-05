@@ -17,8 +17,8 @@ internal class UserTable : IConvertibleToDomain<UserEntity>
     public string PhoneNumber { get; set; } = string.Empty;
     public string? FaxNumber { get; set; }
     public UserType UserType { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime UpdatedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
     public UserEntity ToDomain()
     {

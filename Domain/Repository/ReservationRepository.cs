@@ -54,7 +54,7 @@ public interface IReservationRepository
     /// <param name="from">区間の開始時刻</param>
     /// <param name="to">区間の終了時刻</param>
     /// <returns>条件に一致する予約一覧</returns>
-    Task<ReservationEntity[]> FindOverlappingByParkingLotIdAsync(Guid parkingLotId, DateTime from, DateTime to);
+    Task<ReservationEntity[]> FindOverlappingByParkingLotIdAsync(Guid parkingLotId, DateTimeOffset from, DateTimeOffset to);
 
     /// <summary>
     /// 予約IDが存在するかどうかを確認する

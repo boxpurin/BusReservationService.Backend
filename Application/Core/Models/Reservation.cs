@@ -9,8 +9,8 @@ public class ReservationModel
     public ReservationNumberUnit ReservationNumber { get; set; }
     public string ParkingLotName { get; set; } = string.Empty;
     public ReservationStatus ReservationStatus { get; set; }
-    public DateTime IncomingDateTime { get; set; }
-    public DateTime OutgoingDateTime { get; set; }
+    public DateTimeOffset IncomingDateTime { get; set; }
+    public DateTimeOffset OutgoingDateTime { get; set; }
     public string BusCampanyName { get; set; } = string.Empty;
 
     public ReservationModel(){}

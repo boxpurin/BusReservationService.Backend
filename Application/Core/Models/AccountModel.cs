@@ -11,8 +11,8 @@ public class AccountModel
     public string Email { get; set; } = string.Empty;
     public AccountRole AccountRole { get; set; }
     public AccountStatus AccountStatus { get; set; }
-    public DateTime? LastLoginAt { get; set; }
-    public DateTime? ActivatedAt { get; set; }
+    public DateTimeOffset? LastLoginAt { get; set; }
+    public DateTimeOffset? ActivatedAt { get; set; }
     public AccountModel() { }
     public AccountModel(AccountEntity entity)
     {

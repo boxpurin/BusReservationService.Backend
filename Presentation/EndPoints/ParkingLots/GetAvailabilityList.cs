@@ -18,7 +18,7 @@ internal class GetAvailabilityList(IParkingLotAvailabilityListService parkingLot
     public override async Task HandleAsync(GetAvailabilityListRequest req, CancellationToken ct)
     {
         // Implement the logic to get parking lot availability here
-        var availability = await parkingLotAvailabilityService.GetDailyAvailabilityAsync(req.ParkingLotId, DateOnly.FromDateTime(req.DateTimeAt));
+        var availability = await parkingLotAvailabilityService.GetDailyAvailabilityAsync(req.ParkingLotId, DateOnly.FromDateTime(req.DateTimeAt.UtcDateTime));
 
         if(availability is Err<ParkingLotAvailability, Error> (var e) )
         {
@@ -42,7 +42,7 @@ internal record GetAvailabilityListRequest
     public Guid ParkingLotId { get; init; }
 
     [FromQuery]
-    public DateTime DateTimeAt { get; init; }
+    public DateTimeOffset DateTimeAt { get; init; }
 }
 
 internal class GetAvailabilityListRequestValidator : Validator<GetAvailabilityListRequest>
@@ -60,8 +60,11 @@ internal class GetAvailabilityListRequestValidator : Validator<GetAvailabilityLi
         ).NotEmpty();
 
         RuleFor(x => x.DateTimeAt)
-        .NotEmpty()
-        .Must(date => date >= DateTime.Today);
+        .NotEmpty();
+        
+        RuleFor(x => x.DateTimeAt)
+        .Must(x => x.UtcDateTime.Date >= DateTimeOffset.UtcNow.Date)
+        .WithMessage("Date must be today or in the future.");
     }
 }
 

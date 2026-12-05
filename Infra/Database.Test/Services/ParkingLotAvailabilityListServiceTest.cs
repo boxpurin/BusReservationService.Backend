@@ -139,7 +139,7 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
 
         var availability = (await service.GetDailyAvailabilityAsync(
             parkingLot.Id,
-            DateOnly.FromDateTime(testDt)
+            DateOnly.FromDateTime(testDt.UtcDateTime)
         )).Unwrap();
 
         // Assert
@@ -232,7 +232,7 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
         );
 
         var availability = (await service.GetDailyAvailabilityAsync(
-            parkingLot.Id, DateOnly.FromDateTime(testDt)
+            parkingLot.Id, DateOnly.FromDateTime(testDt.UtcDateTime)
         )).Unwrap();
 
         // assert
@@ -315,7 +315,7 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
         );
 
         var availability = (await service.GetDailyAvailabilityAsync(
-            parkingLot.Id, DateOnly.FromDateTime(testDt)
+            parkingLot.Id, DateOnly.FromDateTime(testDt.UtcDateTime)
         )).Unwrap();
 
         // Assert
@@ -372,7 +372,7 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
 
         var availability = (await service.GetDailyAvailabilityAsync(
             parkingLot.Id,
-            DateOnly.FromDateTime(testDt)
+            DateOnly.FromDateTime(testDt.UtcDateTime)
         )).Unwrap();
 
         // Assert
@@ -406,7 +406,7 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
         );
 
         // Act
-        var availability = (await service.GetDailyAvailabilityAsync(parkingLot.Id, DateOnly.FromDateTime(testDt))).Unwrap();
+        var availability = (await service.GetDailyAvailabilityAsync(parkingLot.Id, DateOnly.FromDateTime(testDt.UtcDateTime))).Unwrap();
 
         // Assert
         AssertSlotReservedCounts(
@@ -447,7 +447,7 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
     /// <param name="reservationCapacity">駐車場の予約可能台数</param>
     /// <param name="parkingLotName">駐車場の名前</param>
     /// <returns>作成されたアカウント、駐車場情報、および基準日時のタプル</returns>
-    async Task<(AccountEntity, ParkingLotEntity, DateTime)> SeedAccountAndParkingLotAsync(
+    async Task<(AccountEntity, ParkingLotEntity, DateTimeOffset)> SeedAccountAndParkingLotAsync(
         short maxCapacity = 5,
         short reservationCapacity = 3,
         string parkingLotName = "Test Parking Lot")
@@ -478,7 +478,7 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
                 maxCapacity : maxCapacity,
                 reservationCapacity : reservationCapacity);
 
-            var dt = new DateTime(2026, 1, 1, 0, 0, 0);
+            var dt = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
             await session.CommitAsync();
 

@@ -24,8 +24,8 @@ public class ReservationCommandService(
     public async Task<ApplicationResult<ReservationEntity, Error>> CreateReservationAsync(
         Guid accountId,
         Guid parkingLotId,
-        DateTime IncomingDate,
-        DateTime OutgoingDate,
+        DateTimeOffset IncomingDate,
+        DateTimeOffset OutgoingDate,
         string BusCompany
     )
     {
@@ -73,7 +73,7 @@ public class ReservationCommandService(
             }
 
             var reservationNumber = await reservationNumberGenerator.GenerateAsync(
-                parkingLotId, DateOnly.FromDateTime(IncomingDate)
+                parkingLotId, DateOnly.FromDateTime(IncomingDate.UtcDateTime)
             );
 
             var entity = ReservationEntity.CreateNewReservation(
@@ -102,8 +102,8 @@ public class ReservationCommandService(
         Guid accountId,
         Guid reservationId,
         Guid updatedToParkingLotId,
-        DateTime IncomingDate,
-        DateTime OutgoingDate,
+        DateTimeOffset IncomingDate,
+        DateTimeOffset OutgoingDate,
         string BusCompany
     )
     {
@@ -250,7 +250,7 @@ public class ReservationCommandService(
                 reservation.OutgoingDateTime,
                 ReservationStatus.Canceled.ToDomain(),
                 reservation.BusCampanyName,
-                DateTime.UtcNow
+                DateTimeOffset.UtcNow
             );
 
             var updated = await reservationRepository.UpdateAsync(entity);
@@ -265,7 +265,7 @@ public class ReservationCommandService(
         }
     }
 
-    private bool CanReserve(ParkingLotEntity parkingLot, ReservationEntity[] overlaps,DateTime from, DateTime to)
+    private bool CanReserve(ParkingLotEntity parkingLot, ReservationEntity[] overlaps,DateTimeOffset from, DateTimeOffset to)
     {
         if( parkingLot.IsActive is not true )
         {
