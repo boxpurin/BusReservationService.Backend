@@ -9,8 +9,8 @@ public interface IReservationCommandService
     Task<ApplicationResult<ReservationEntity, Error>> CreateReservationAsync(
         Guid accountId,
         Guid parkingLotId,
-        DateTime IncomingDate,
-        DateTime OutgoingDate,
+        DateTimeOffset IncomingDate,
+        DateTimeOffset OutgoingDate,
         string BusCompany
     );
 
@@ -18,8 +18,8 @@ public interface IReservationCommandService
         Guid accountId,
         Guid reservationId,
         Guid updateToParkingLotId,
-        DateTime IncomingDate,
-        DateTime OutgoingDate,
+        DateTimeOffset IncomingDate,
+        DateTimeOffset OutgoingDate,
         string BusCompany
     );
 

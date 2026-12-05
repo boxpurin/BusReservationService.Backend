@@ -34,8 +34,8 @@ public class ParkingLotAvailabilityListService(
                 SlotIntervalMinutes = options.SlotInterval
             };
 
-            var from_dt = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            var to_dt = date.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+            var from_dt = new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
+            var to_dt = from_dt.AddDays(1);
 
             var overlappingReservations = await reservationRepository.FindOverlappingByParkingLotIdAsync(
                 parkingLotId,

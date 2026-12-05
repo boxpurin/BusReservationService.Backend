@@ -14,10 +14,10 @@ internal class AccountTable : IConvertibleToDomain<AccountEntity>
     public byte[] PasswordSalt { get; set; } = [];
     public AccountRole AccountRole { get; set; }
     public AccountStatus AccountStatus { get; set; }
-    public DateTime? ActivatedAt { get; set; }
-    public DateTime? LastLoginAt { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime UpdatedAt { get; set; }
+    public DateTimeOffset? ActivatedAt { get; set; }
+    public DateTimeOffset? LastLoginAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
 
     public AccountEntity ToDomain()
     {
@@ -28,7 +28,8 @@ internal class AccountTable : IConvertibleToDomain<AccountEntity>
             PasswordSalt,
             AccountRole.ToDomain(),
             AccountStatus.ToDomain(),
-            LastLoginAt
+            LastLoginAt,
+            ActivatedAt
         );
     }
 }

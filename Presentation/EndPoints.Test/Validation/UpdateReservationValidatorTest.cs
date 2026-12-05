@@ -16,8 +16,8 @@ public class UpdateReservationRequestValidatorTestR
     {
         var request = new UpdateReservationRequest(
             Guid.NewGuid(),
-            DateTime.Now,
-            DateTime.Now.AddHours(1),
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow.AddHours(1),
             "Bus Company"
         );
         var result = _validator.TestValidate(request);
@@ -28,7 +28,7 @@ public class UpdateReservationRequestValidatorTestR
     public void IncomingDateTime_Should_Be_Less_Than_OutgoingDateTime()
     {
         
-        var dt = DateTime.Now;
+        var dt = DateTimeOffset.UtcNow;
         var lessThanRequest = new UpdateReservationRequest(
             Guid.NewGuid(),
             dt.AddHours(1),

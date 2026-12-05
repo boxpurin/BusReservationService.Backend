@@ -60,8 +60,8 @@ public class ReservationRepositoryTest : IClassFixture<DatabaseFixture>, IAsyncL
         _fixture = fixture;
         
         
-        var inComing = DateTime.Now;
-        inComing = DateTime.UtcNow.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
+        var inComing = DateTimeOffset.UtcNow;
+        inComing = inComing.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
         var OutGoing = inComing.AddHours(12);
 
         ArrangeReservations = new[] {
@@ -187,8 +187,8 @@ public class ReservationRepositoryTest : IClassFixture<DatabaseFixture>, IAsyncL
             conn
         );
 
-        var inComing = DateTime.Now;
-        inComing = DateTime.UtcNow.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
+        var inComing = DateTimeOffset.UtcNow;
+        inComing = inComing.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
         var OutGoing = inComing.AddHours(12);
 
         var arrange = ArrangeReservations.First();
@@ -217,7 +217,7 @@ public class ReservationRepositoryTest : IClassFixture<DatabaseFixture>, IAsyncL
             table.OutgoingDateTime.AddHours(-6),
             ReservationStatus.Canceled,
             table.BusCampanyName,
-            DateTime.UtcNow
+            DateTimeOffset.UtcNow
         );
 
         var updated = await reservationRepository.UpdateAsync(expect);
@@ -239,8 +239,8 @@ public class ReservationRepositoryTest : IClassFixture<DatabaseFixture>, IAsyncL
             dbSession
         );
 
-        var inComing = DateTime.Now;
-        inComing = DateTime.UtcNow.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
+        var inComing = DateTimeOffset.UtcNow;
+        inComing = inComing.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
         var OutGoing = inComing.AddHours(12);
 
         var arrange = ArrangeReservations.First();
@@ -277,8 +277,8 @@ public class ReservationRepositoryTest : IClassFixture<DatabaseFixture>, IAsyncL
             dbSession
         );
 
-        var inComing = DateTime.Now;
-        inComing = DateTime.UtcNow.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
+        var inComing = DateTimeOffset.UtcNow;
+        inComing = inComing.AddTicks(-(inComing.Ticks % TimeSpan.TicksPerMinute));
         var OutGoing = inComing.AddHours(12);
 
         var tables = await dbSession.Connection.ExecuteAsync(
@@ -361,7 +361,7 @@ public class ReservationRepositoryTest : IClassFixture<DatabaseFixture>, IAsyncL
             otherParkingLot
         , dbSession.Transaction);
 
-        var from = new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc);
+        var from = new DateTimeOffset(2026, 1, 1, 10, 0, 0, TimeSpan.Zero);
         var to = from.AddHours(1);
         var reservations = new[]
         {

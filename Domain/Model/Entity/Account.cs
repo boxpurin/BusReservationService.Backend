@@ -12,10 +12,10 @@ public class AccountEntity
     public byte[] PasswordSalt { get; private set; } = null!;
     public AccountRole AccountRole { get; private set; }
     public AccountStatus AccountStatus { get; private set; }
-    public DateTime? LastLoginAt { get; private set; }
-    public DateTime? ActivatedAt { get; private set; }
+    public DateTimeOffset? LastLoginAt { get; private set; }
+    public DateTimeOffset? ActivatedAt { get; private set; }
 
-    public AccountEntity(Guid id , string email, byte[] passwordHash, byte[] salt, AccountRole role, AccountStatus status, DateTime? lastLoginAt = null, DateTime? activatedAt = null)
+    public AccountEntity(Guid id , string email, byte[] passwordHash, byte[] salt, AccountRole role, AccountStatus status, DateTimeOffset? lastLoginAt = null, DateTimeOffset? activatedAt = null)
     {
         Id = id;
         Email = email;
@@ -76,7 +76,7 @@ public class AccountEntity
     public void Activate()
     {
         AccountStatus = AccountStatus.Activated;
-        ActivatedAt = DateTime.UtcNow;
+        ActivatedAt = DateTimeOffset.UtcNow;
     }
 
     /// <summary>

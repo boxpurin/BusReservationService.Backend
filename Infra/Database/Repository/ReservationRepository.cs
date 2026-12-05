@@ -120,7 +120,7 @@ public class ReservationRepository(IDbContext context) : IDbContext, IReservatio
         return row?.ToDomain();
     }
 
-    public async Task<ReservationEntity[]> FindOverlappingByParkingLotIdAsync(Guid parkingLotId, DateTime from, DateTime to)
+    public async Task<ReservationEntity[]> FindOverlappingByParkingLotIdAsync(Guid parkingLotId, DateTimeOffset from, DateTimeOffset to)
     {
         context.EnsureConnectionOpen();
 

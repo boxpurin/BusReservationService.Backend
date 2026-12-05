@@ -15,7 +15,7 @@ public class ReservationNumberGenerator(IDbContext session) : IReservationNumber
         var seq = await session.Connection.ExecuteScalarAsync<long>("""
             SELECT COUNT(*) FROM reservations
             WHERE parking_lot_id = @ParkingLotId
-            AND (incoming_datetime AT TIME ZONE 'Asia/Tokyo')::date = @Date
+            AND (incoming_datetime AT TIME ZONE 'UTC')::date = @Date
         """,
         new { ParkingLotId = parkingLotId, Date = date },
         session.Transaction);

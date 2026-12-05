@@ -1,5 +1,6 @@
-﻿using System.Data;
+using System.Data;
 using BusReservationService.Database.Enums;
+using BusReservationService.Database.TypeHandlers;
 using Microsoft.Extensions.Configuration;
 using Dapper;
 using Npgsql;
@@ -60,6 +61,10 @@ public class NpgsqlDatabaseService : IDatabaseService
         SqlMapper.AddTypeHandler(
             typeof(Domain.ValueObject.ReservationStatus.ReservationStatus),
             new LowercaseEnumTypeHandler<Domain.ValueObject.ReservationStatus.ReservationStatus>());
+
+        SqlMapper.RemoveTypeMap(typeof(DateTimeOffset));
+        SqlMapper.RemoveTypeMap(typeof(DateTimeOffset?));
+        SqlMapper.AddTypeHandler(new UtcDateTimeOffsetTypeHandler());
     }
 
     public IDbConnection CreateConnection()

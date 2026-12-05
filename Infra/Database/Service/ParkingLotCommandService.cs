@@ -14,7 +14,7 @@ public class ParkingLotCommandService(
     IReservationRepository reservationRepository)
     : IParkingLotCommandService
 {
-    public async Task<ApplicationResult<int, Error>> CountAvailableReservationSpace(Guid parkingLotId, DateTime datetime)
+    public async Task<ApplicationResult<int, Error>> CountAvailableReservationSpace(Guid parkingLotId, DateTimeOffset datetime)
         {
             await session.BeginAsync(IsolationLevel.ReadCommitted);
 
@@ -33,8 +33,8 @@ public class ParkingLotCommandService(
                     );
                 }
                 var overlapping = await reservationRepository.FindOverlappingByParkingLotIdAsync(
-                    parkingLotId, datetime.Date,
-                    datetime.Date.AddDays(1));
+                    parkingLotId, datetime,
+                    datetime.AddDays(1));
 
                 var available = parkingLot.ReservationCapacity - overlapping.Count(p =>
                 {
@@ -51,7 +51,7 @@ public class ParkingLotCommandService(
             }
         }
 
-    public async Task<ApplicationResult<bool, Error>> HasAvailableReservationSpace(Guid parkingLotId, DateTime datetime)
+    public async Task<ApplicationResult<bool, Error>> HasAvailableReservationSpace(Guid parkingLotId, DateTimeOffset datetime)
     {
         var availableResult = await CountAvailableReservationSpace(parkingLotId, datetime);
         if (availableResult is Err<int, Error> (var va))

@@ -42,8 +42,8 @@ internal class UpdateReservation(IReservationCommandService reservationCommandSe
 
 internal record UpdateReservationRequest(
     Guid ParkingLotId,
-    DateTime IncomingDateTime,
-    DateTime OutgoingDateTime,
+    DateTimeOffset IncomingDateTime,
+    DateTimeOffset OutgoingDateTime,
     string BusCampanyName)
 {
     [FromClaim]
