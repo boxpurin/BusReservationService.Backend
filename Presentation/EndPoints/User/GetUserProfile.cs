@@ -1,12 +1,15 @@
 using BusReservationService.Domain.ValueObject.AccountRole;
 using BusReservationService.Domain.ValueObject.AccountStatus;
 using BusReservationService.Domain.ValueObject.UserType;
+using BusReservationService.Models;
 using BusReservationService.Services.Interface;
+using BusReservationService.Share;
+using BusReservationService.Share.Utils.Error;
 using FastEndpoints;
 
 namespace BusReservationService.Endpoints.User;
 
-internal class GetUserProfile(IAccountUserQueryService accountUserQuery) : Endpoint<GetUserProfileRequest, GetUserProfileResponse>
+internal class GetUserProfile(IUserProfileQueryService userProfileQueryService) : Endpoint<GetUserProfileRequest, GetUserProfileResponse>
 {
     public override void Configure()
     {
@@ -18,14 +21,16 @@ internal class GetUserProfile(IAccountUserQueryService accountUserQuery) : Endpo
 
     public override async Task HandleAsync(GetUserProfileRequest req, CancellationToken c)
     {
-        var accountUserResult = await accountUserQuery.GetModelByAccountIdAsync(req.AccountId);
-        if (accountUserResult is null)
+        var result = await userProfileQueryService
+        .GetUserProfileByAccountIdAsync(req.AccountId);
+        if (result is Err<UserProfile, Error> (var e))
         {
+            AddError(e.Message, e.ErrorCode);
             await Send.NotFoundAsync();
             return;
         }
 
-        await Send.OkAsync(new GetUserProfileResponse(new UserProfile(accountUserResult)));
+        await Send.OkAsync(new GetUserProfileResponse(result.Unwrap()));
     }
 }
 
