@@ -18,7 +18,19 @@ public class AccountUserQueryService(IDbContext context)
         context.EnsureConnectionOpen();
 
         string sql = """
-        SELECT a.id AS "AccountId", a.email, a.password_hash, a.password_salt, u.first_name, u.last_name, u.phone_number, a.account_role, a.account_status, u.user_type
+        SELECT a.id AS "AccountId", 
+        a.email,
+        a.password_hash,
+        a.password_salt,
+        u.first_name,
+        u.last_name,
+        u.zip_code,
+        u.street_address,
+        u.phone_number,
+        u.fax_number,
+        a.account_role,
+        a.account_status,
+        u.user_type
         FROM public.accounts AS a
         LEFT JOIN public.users AS u
         ON a.id = u.account_id
@@ -39,7 +51,19 @@ public class AccountUserQueryService(IDbContext context)
         context.EnsureConnectionOpen();
 
         string sql = """
-        SELECT a.id AS "AccountId" , a.email, a.password_hash, a.password_salt, u.first_name, u.last_name, u.phone_number, a.account_role, a.account_status, u.user_type
+        SELECT a.id AS "AccountId",
+        a.email,
+        a.password_hash,
+        a.password_salt,
+        u.first_name,
+        u.last_name,
+        u.zip_code,
+        u.street_address,
+        u.phone_number,
+        u.fax_number,
+        a.account_role,
+        a.account_status,
+        u.user_type
         FROM public.accounts AS a
         LEFT JOIN public.users AS u
         ON a.id = u.account_id
