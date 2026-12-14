@@ -47,7 +47,6 @@ internal record UpdateUserProfileRequest
 {
     [FromClaim]
     public Guid AccuntId { get; init; }
-    public string? Email { get; init; }
     public string? FirstName { get; init; }
     public string? LastName { get; init; }
     public string? ZipCode { get; init; }
@@ -60,12 +59,24 @@ class UpdateUserProfileValidator : Validator<UpdateUserProfileRequest>
 {
     public UpdateUserProfileValidator()
     {
-        RuleFor(x => x.Email)
-            .EmailAddress();
-        RuleFor(x => x.ZipCode);
-        RuleFor(x => x.StreetAddress);
-        RuleFor(x => x.PhoneNumber);
-        RuleFor(x => x.FaxNumber);
+        RuleFor(x => x.FirstName)
+            .MaximumLength(20)
+            .When(x => !string.IsNullOrEmpty(x.FirstName));
+        RuleFor(x => x.LastName)
+            .MaximumLength(20)
+            .When(x => !string.IsNullOrEmpty(x.LastName));
+        RuleFor(x => x.ZipCode)
+            .Length(7)
+            .When(x => !string.IsNullOrEmpty(x.ZipCode));
+        RuleFor(x => x.StreetAddress)
+            .MaximumLength(200)
+            .When(x => !string.IsNullOrEmpty(x.StreetAddress));
+        RuleFor(x => x.PhoneNumber)
+            .MaximumLength(20)
+            .When(x => !string.IsNullOrEmpty(x.PhoneNumber));
+        RuleFor(x => x.FaxNumber)
+            .MaximumLength(20)
+            .When(x => !string.IsNullOrEmpty(x.FaxNumber));
     }
 }
 
