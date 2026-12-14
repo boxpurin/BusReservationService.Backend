@@ -48,12 +48,14 @@ builder.Services.AddScoped<IReservationNumberGenerator, ReservationNumberGenerat
 
 // Application Service
 builder.Services.AddScoped<IOnboardUserProfileService, OnboardUserProfileService>();
+builder.Services.AddScoped<IUserProfileCommandService, UserProfileCommandService>();
 builder.Services.AddScoped<IRegistrationAccountService, RegistrationAccountService>();
 builder.Services.AddScoped<IAuthAccountService, AuthUserAccountService>();
 builder.Services.AddScoped<IParkingLotAvailabilityListService, ParkingLotAvailabilityListService>();
 
 // Application Query Service
 builder.Services.AddScoped<IAccountUserQueryService, AccountUserQueryService>();
+builder.Services.AddScoped<IUserProfileQueryService, UserProfileQueryService>();
 
 // Reservation Command Service
 builder.Services.AddScoped<IReservationCommandService, ReservationCommandService>();
