@@ -13,8 +13,10 @@ internal class UpdateUserProfile(IUserProfileCommandService userProfileCommandSe
 
     public override void Configure()
     {
-        Post("/user/profile");
+        Verbs(Http.POST);
+        Routes("/user/profile");
         Claims("AccuntId");
+        Roles("User");
     }
 
     public override async Task HandleAsync(UpdateUserProfileRequest req, CancellationToken ct)
