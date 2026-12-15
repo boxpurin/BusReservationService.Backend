@@ -23,7 +23,7 @@ internal class GetUserProfile(IUserProfileQueryService userProfileQueryService) 
     {
         var result = await userProfileQueryService
         .GetUserProfileByAccountIdAsync(req.AccountId);
-        if (result is Err<UserProfile, Error> (var e))
+        if (result is Err<UserProfile, ApplicationErrorInfo> (var e))
         {
             AddError(e.Message, e.ErrorCode);
             await Send.NotFoundAsync();

@@ -46,7 +46,7 @@ internal class CreateReservation(
             req.BusCampanyName
         );
 
-        if (result is Err<ReservationEntity, Error> err)
+        if (result is Err<ReservationEntity, ApplicationErrorInfo> err)
         {
             AddError(err.Value.Message, err.Value.ErrorCode);
             await Send.ErrorsAsync(err.Value.StatusCode);

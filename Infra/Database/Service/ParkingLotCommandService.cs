@@ -14,7 +14,7 @@ public class ParkingLotCommandService(
     IReservationRepository reservationRepository)
     : IParkingLotCommandService
 {
-    public async Task<ApplicationResult<int, Error>> CountAvailableReservationSpace(Guid parkingLotId, DateTimeOffset datetime)
+    public async Task<ApplicationResult<int, ApplicationErrorInfo>> CountAvailableReservationSpace(Guid parkingLotId, DateTimeOffset datetime)
         {
             await session.BeginAsync(IsolationLevel.ReadCommitted);
 
@@ -24,13 +24,7 @@ public class ParkingLotCommandService(
 
                 if(parkingLot is null)
                 {
-                    return new Err<int, Error>(
-                        new Error{
-                            Message = "Parking lot does not exist",
-                            ErrorCode = "PARKING_LOT_NOT_FOUND",
-                            StatusCode = 404
-                        }
-                    );
+                    return new Err<int, ApplicationErrorInfo>(ApplicationServiceError.ParkingLotNotFound);
                 }
                 var overlapping = await reservationRepository.FindOverlappingByParkingLotIdAsync(
                     parkingLotId, datetime,
@@ -42,7 +36,7 @@ public class ParkingLotCommandService(
                 });
 
                 await session.CommitAsync();
-                return new Ok<int, Error>(available);
+                return new Ok<int, ApplicationErrorInfo>(available);
             }
             catch
             {
@@ -51,15 +45,15 @@ public class ParkingLotCommandService(
             }
         }
 
-    public async Task<ApplicationResult<bool, Error>> HasAvailableReservationSpace(Guid parkingLotId, DateTimeOffset datetime)
+    public async Task<ApplicationResult<bool, ApplicationErrorInfo>> HasAvailableReservationSpace(Guid parkingLotId, DateTimeOffset datetime)
     {
         var availableResult = await CountAvailableReservationSpace(parkingLotId, datetime);
-        if (availableResult is Err<int, Error> (var va))
+        if (availableResult is Err<int, ApplicationErrorInfo> (var va))
         {
-            return new Err<bool, Error>(va);
+            return new Err<bool, ApplicationErrorInfo>(va);
         }
 
         var count = availableResult.Unwrap();
-        return new Ok<bool, Error>(count > 0);
+        return new Ok<bool, ApplicationErrorInfo>(count > 0);
     }
 }

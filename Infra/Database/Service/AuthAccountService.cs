@@ -14,28 +14,20 @@ public class AuthUserAccountService(
     IAccountUserQueryService accountUserQueryService) : IAuthAccountService
 {
 
-    public async Task<ApplicationResult<AccountUserModel, Error>> SignInAccountAsync(string email, string password)
+    public async Task<ApplicationResult<AccountUserModel, ApplicationErrorInfo>> SignInAccountAsync(string email, string password)
     {
         await session.BeginAsync();
         var accountUser = await accountUserQueryService.GetModelByEmailAsync(email);
         if (accountUser is null)
         {
-            return new Err<AccountUserModel, Error>(new Error{
-                Message = "サインインに失敗しました。",
-                ErrorCode = "SIGN_IN_FAILED",
-                StatusCode = 401
-            });
+            return new Err<AccountUserModel, ApplicationErrorInfo>(ApplicationServiceError.SignInFailed);
         }
 
         if(!Argon2Helper.VerifyPassword(password, accountUser.PasswordHash, accountUser.PasswordSalt))
         {
-            return new Err<AccountUserModel, Error>(new Error{
-                Message = "サインインに失敗しました。",
-                ErrorCode = "SIGN_IN_FAILED",
-                StatusCode = 401
-            });
+            return new Err<AccountUserModel, ApplicationErrorInfo>(ApplicationServiceError.SignInFailed);
         }
 
-        return new Ok<AccountUserModel, Error>(accountUser);
+        return new Ok<AccountUserModel, ApplicationErrorInfo>(accountUser);
     }
 }

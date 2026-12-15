@@ -53,7 +53,7 @@ internal class Activate(
             req.UserType
         );
 
-        if (result is Err<AccountModel, Error> err)
+        if (result is Err<AccountModel, ApplicationErrorInfo> err)
         {
             AddError(err.Value.Message, err.Value.ErrorCode);
             await Send.ErrorsAsync(err.Value.StatusCode);

@@ -16,20 +16,14 @@ public class RegistrationAccountService(
     IUnitOfWork session,
     IAccountRepository accountRepository) : IRegistrationAccountService
 {
-    public async Task<ApplicationResult<AccountModel, Error>> RegistrationAccountAsync(string email, string password)
+    public async Task<ApplicationResult<AccountModel, ApplicationErrorInfo>> RegistrationAccountAsync(string email, string password)
     {
         await session.BeginAsync(IsolationLevel.ReadCommitted);
 
         if(await accountRepository.IsExistByEmailAsync(email))
         {
             await session.RollbackAsync();
-            return new Err<AccountModel, Error>(
-                new Error {
-                    Message = "The email is already registered.",
-                    ErrorCode = "EmailAlreadyExists",
-                    StatusCode = 409
-                }
-            );
+            return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.EmailAlreadyUsed);
         }
         
         var (hash, salt) = Argon2Helper.HashPassword(password);
@@ -42,7 +36,7 @@ public class RegistrationAccountService(
             var createdAccount = await accountRepository.AddAsync(newAccount);
             await session.CommitAsync();
 
-            return new Ok<AccountModel, Error>(new AccountModel(createdAccount));
+            return new Ok<AccountModel, ApplicationErrorInfo>(new AccountModel(createdAccount));
         }
         catch
         {

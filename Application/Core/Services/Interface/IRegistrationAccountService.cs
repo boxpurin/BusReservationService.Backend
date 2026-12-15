@@ -6,5 +6,5 @@ namespace BusReservationService.Services.Interface;
 
 public interface IRegistrationAccountService
 {
-    Task<ApplicationResult<AccountModel, Error>> RegistrationAccountAsync(string email, string password);
+    Task<ApplicationResult<AccountModel, ApplicationErrorInfo>> RegistrationAccountAsync(string email, string password);
 }

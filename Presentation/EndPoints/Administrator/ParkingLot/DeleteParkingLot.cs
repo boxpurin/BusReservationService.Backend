@@ -26,7 +26,7 @@ internal class DeleteParkingLot(IAdministratorReservationCommandService administ
     public override async Task HandleAsync(DeleteParkingLotRequest req, CancellationToken ct)
     {
         var result = await administratorReservationCommandService.DeleteReservationAsync(req.AccountId, req.Id);
-        if(result is Err<int, Error> (var err))
+        if(result is Err<int, ApplicationErrorInfo> (var err))
         {
             AddError(err.Message, err.ErrorCode);
             await Send.ErrorsAsync(err.StatusCode);

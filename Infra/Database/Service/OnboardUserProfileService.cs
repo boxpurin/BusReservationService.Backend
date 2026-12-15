@@ -19,7 +19,7 @@ public class OnboardUserProfileService(
     IUserRepository userRepository)
 : IOnboardUserProfileService
 {
-    public async Task<ApplicationResult<AccountModel, Error>> OnboardUserProfile(Guid accountId, string firstName, string lastName, string zipCode, string streetAddress, string phoneNumber, string? faxNumber, UserType userType)
+    public async Task<ApplicationResult<AccountModel, ApplicationErrorInfo>> OnboardUserProfile(Guid accountId, string firstName, string lastName, string zipCode, string streetAddress, string phoneNumber, string? faxNumber, UserType userType)
     {
         await session.BeginAsync(IsolationLevel.ReadCommitted);
         try
@@ -29,22 +29,14 @@ public class OnboardUserProfileService(
             if (account is null)
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, Error>(new Error{
-                    Message = "The account was not found.",
-                    ErrorCode = "AccountNotFound",
-                    StatusCode = 404
-                });
+                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.AccountNotFound);
             }
 
             // すでにユーザー情報が追加されているアカウントIDなのかを確認する
             if (await userRepository.ExistByAccountIdAsync(account.Id))
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, Error>(new Error{
-                    Message = "The user profile already exists for this account.",
-                    ErrorCode = "UserAlreadyExists",
-                    StatusCode = 409
-                });
+                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.UserAlreadyExists);
             }
         
             // ユーザーの登録
@@ -62,11 +54,7 @@ public class OnboardUserProfileService(
             if (user is null)
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, Error>(new Error{
-                    Message = "Failed to create the user profile.",
-                    ErrorCode = "UserCreationFailed",
-                    StatusCode = 500
-                });
+                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.InternalServerError);
             }
 
             // アカウントの有効化
@@ -77,7 +65,7 @@ public class OnboardUserProfileService(
 
             await session.CommitAsync();
 
-            return new Ok<AccountModel, Error>(new AccountModel(updatedAccount));
+            return new Ok<AccountModel, ApplicationErrorInfo>(new AccountModel(updatedAccount));
         }
         catch
         {

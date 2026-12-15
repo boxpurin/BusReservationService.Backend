@@ -12,5 +12,5 @@ public interface IAuthAccountService
     /// <param name="email">The email of the account to sign in.</param>
     /// <param name="password">The password of the account.</param>
     /// <returns>The result of the sign-in operation.</returns>
-    Task<ApplicationResult<AccountUserModel, Error>> SignInAccountAsync(string email, string password);
+    Task<ApplicationResult<AccountUserModel, ApplicationErrorInfo>> SignInAccountAsync(string email, string password);
 }

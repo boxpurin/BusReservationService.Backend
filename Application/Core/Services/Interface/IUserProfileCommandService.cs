@@ -9,7 +9,7 @@ namespace BusReservationService.Services.Interface;
 
 public interface IUserProfileCommandService
 {
-    Task<ApplicationResult<UserProfile, Error>> UpdateUserProfileAsync(UpdateUserProfileDto dto);
+    Task<ApplicationResult<UserProfile, ApplicationErrorInfo>> UpdateUserProfileAsync(UpdateUserProfileDto dto);
     }
         
 public record UpdateUserProfileDto(
