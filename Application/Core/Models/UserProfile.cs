@@ -4,33 +4,35 @@ using BusReservationService.Domain.ValueObject.AccountStatus;
 using BusReservationService.Domain.ValueObject.UserType;
 using BusReservationService.Models;
 
+namespace BusReservationService.Models;
+
 public class UserProfile
 {
-    public string Email { get; set; } = string.Empty;
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
-    public AccountRole Role { get; set; } = default!;
-    public AccountStatus Status { get; set; } = default!;
-    public UserType? UserType { get; set; }
+    public string? ZipCode { get; set; }
+    public string? StreetAddress { get; set; }
+    public string? PhoneNumber { get; set; }
+    public string? FaxNumber { get; set; }
     public UserProfile(){}
     
     public UserProfile(AccountEntity account, UserEntity user)
     {
-        Email = account.Email;
         FirstName = user.FirstName;
         LastName = user.LastName;
-        Role = account.AccountRole;
-        Status = account.AccountStatus;
-        UserType = user.UserType;
+        ZipCode = user.ZipCode;
+        StreetAddress = user.StreetAddress;
+        PhoneNumber = user.PhoneNumber;
+        FaxNumber = user.FaxNumber;
     }
 
-    public UserProfile(AccountUserModel accountUserModel)
+    public UserProfile(AccountUserModel user)
     {
-        Email = accountUserModel.Email;
-        FirstName = accountUserModel.FirstName;
-        LastName = accountUserModel.LastName;
-        Role = accountUserModel.AccountRole;
-        Status = accountUserModel.AccountStatus;
-        UserType = accountUserModel.UserType;
+        FirstName = user.FirstName;
+        LastName = user.LastName;
+        ZipCode = user.ZipCode;
+        StreetAddress = user.StreetAddress;
+        PhoneNumber = user.PhoneNumber;
+        FaxNumber = user.FaxNumber;
     }
 }
