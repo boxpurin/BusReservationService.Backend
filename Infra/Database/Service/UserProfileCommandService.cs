@@ -26,12 +26,9 @@ public class UserProfileCommandService(
             if (account == null)
             {
                 await session.RollbackAsync();
-                return new Err<UserProfile, ApplicationErrorInfo>(new ApplicationErrorInfo
-                {
-                    Message = "Account not found.",
-                    ErrorCode = "ACCOUNT_NOT_FOUND",
-                    StatusCode = 404
-                });
+                return new Err<UserProfile, ApplicationErrorInfo>(
+                    ApplicationServiceError.AccountNotFound
+                );
             }
 
 
@@ -54,12 +51,9 @@ public class UserProfileCommandService(
         catch
         {
             await session.RollbackAsync();
-            return new Err<UserProfile, ApplicationErrorInfo>(new ApplicationErrorInfo
-            {
-                Message = "An internal server error occurred.",
-                ErrorCode = "INTERNAL_SERVER_ERROR",
-                StatusCode = 500
-            });
+            return new Err<UserProfile, ApplicationErrorInfo>(
+                ApplicationServiceError.InternalServerError
+            );
         }
     }
 

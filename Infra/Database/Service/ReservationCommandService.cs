@@ -49,12 +49,7 @@ public class ReservationCommandService(
             if (parkingLot == null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo {
-                        Message = "Parking lot not found.",
-                        ErrorCode = "PARKING_LOT_NOT_FOUND",
-                        StatusCode = 404 }
-                );
+                return new Err<ReservationEntity, ApplicationErrorInfo>(ApplicationServiceError.ParkingLotNotFound);
             }
 
             var overlaps = await reservationRepository.FindOverlappingByParkingLotIdAsync(
@@ -64,12 +59,7 @@ public class ReservationCommandService(
             if (!CanReserve(parkingLot, overlaps, IncomingDate, OutgoingDate))
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo {
-                        Message = "Cannot reserve the parking lot.",
-                        ErrorCode = "CANNOT_RESERVE",
-                        StatusCode = 409 }
-                );
+                return new Err<ReservationEntity, ApplicationErrorInfo>(ApplicationServiceError.CannotReserve);
             }
 
             var reservationNumber = await reservationNumberGenerator.GenerateAsync(
@@ -126,20 +116,13 @@ public class ReservationCommandService(
             if (reservation == null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo { Message = "Reservation not found.", ErrorCode = "RESERVATION_NOT_FOUND", StatusCode = 404 }
-                );
+                return new Err<ReservationEntity, ApplicationErrorInfo>(ApplicationServiceError.ReservationNotFound);
             }
 
             if (reservation.AccountId != accountId)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo {
-                    Message = "Unauthorized to update this reservation.",
-                    ErrorCode = "UNAUTHORIZED",
-                    StatusCode = 403 }
-                );
+                return new Err<ReservationEntity, ApplicationErrorInfo>(ApplicationServiceError.UnauthorizedReservationAccess);
                     
             }
 
@@ -156,11 +139,8 @@ public class ReservationCommandService(
                 {
                     await session.RollbackAsync();
                     return new Err<ReservationEntity, ApplicationErrorInfo>(
-                        new ApplicationErrorInfo {
-                            Message = "Parking lot not found.",
-                            ErrorCode = "PARKING_LOT_NOT_FOUND",
-                            StatusCode = 404 }
-                    );
+                        ApplicationServiceError.ParkingLotNotFound
+                );
                 }
                 lockedParkingLots.Add(id, idLocked);
             }
@@ -175,11 +155,7 @@ public class ReservationCommandService(
             {
                 await session.RollbackAsync();
                 return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo {
-                        Message = "Cannot reserve the parking lot.",
-                        ErrorCode = "CANNOT_RESERVE",
-                        StatusCode = 409
-                    });
+                    ApplicationServiceError.CannotReserve);
             }
 
             var entity = ReservationEntity.FromSnapshot(
@@ -217,7 +193,7 @@ public class ReservationCommandService(
             {
                 await session.RollbackAsync();
                 return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo { Message = "Reservation not found.", ErrorCode = "RESERVATION_NOT_FOUND", StatusCode = 404 }
+                    ApplicationServiceError.ReservationNotFound
                 );
             }
 
@@ -225,7 +201,7 @@ public class ReservationCommandService(
             {
                 await session.RollbackAsync();
                 return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo { Message = "Unauthorized to cancel this reservation.", ErrorCode = "UNAUTHORIZED", StatusCode = 403 }
+                    ApplicationServiceError.UnauthorizedReservationAccess
                 );
             }
 
@@ -234,10 +210,7 @@ public class ReservationCommandService(
             {
                 await session.RollbackAsync();
                 return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo {
-                        Message = "Parking lot not found.",
-                        ErrorCode = "PARKING_LOT_NOT_FOUND",
-                        StatusCode = 404 }
+                    ApplicationServiceError.ParkingLotNotFound
                 );
             }
 

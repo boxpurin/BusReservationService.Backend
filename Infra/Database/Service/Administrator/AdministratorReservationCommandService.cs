@@ -27,19 +27,17 @@ public class AdministratorReservationCommandService(
 
             if (adminAccount is null)
             {
-                return new Err<int, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                    Message = "Unauthorized",
-                    ErrorCode = "UNAUTHORIZED_ACCOUNT",
-                    StatusCode = 401 }
+                await unit.RollbackAsync();
+                return new Err<int, ApplicationErrorInfo>(
+                    ApplicationServiceError.AccountNotFound
                 );
             }
 
             if (adminAccount.AccountRole != AccountRole.Admin)
             {
-                return new Err<int, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                    Message = "Forbidden",
-                    ErrorCode = "FORBIDDEN",
-                    StatusCode = 403 }
+                await unit.RollbackAsync();
+                return new Err<int, ApplicationErrorInfo>(
+                    ApplicationServiceError.Forbidden
                 );
             }
             var lockedReservation = await reservationRepository.FindByReservationIdForUpdateAsync(reservationId);
@@ -47,10 +45,8 @@ public class AdministratorReservationCommandService(
             if (lockedReservation is null)
             {
                 await unit.RollbackAsync();
-                return new Err<int, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                    Message = "Reservation not found",
-                    ErrorCode = "RESERVATION_NOT_FOUND",
-                    StatusCode = 404 }
+                return new Err<int, ApplicationErrorInfo>(
+                    ApplicationServiceError.ReservationNotFound
                 );
             }
 
@@ -63,7 +59,9 @@ public class AdministratorReservationCommandService(
         catch
         {
             await unit.RollbackAsync();
-            throw;
+            return new Err<int, ApplicationErrorInfo>(
+                ApplicationServiceError.InternalServerError
+            );
         }
     }
 }

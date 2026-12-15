@@ -24,13 +24,7 @@ public class ParkingLotCommandService(
 
                 if(parkingLot is null)
                 {
-                    return new Err<int, ApplicationErrorInfo>(
-                        new ApplicationErrorInfo{
-                            Message = "Parking lot does not exist",
-                            ErrorCode = "PARKING_LOT_NOT_FOUND",
-                            StatusCode = 404
-                        }
-                    );
+                    return new Err<int, ApplicationErrorInfo>(ApplicationServiceError.ParkingLotNotFound);
                 }
                 var overlapping = await reservationRepository.FindOverlappingByParkingLotIdAsync(
                     parkingLotId, datetime,

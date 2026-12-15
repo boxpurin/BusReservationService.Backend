@@ -23,13 +23,7 @@ public class RegistrationAccountService(
         if(await accountRepository.IsExistByEmailAsync(email))
         {
             await session.RollbackAsync();
-            return new Err<AccountModel, ApplicationErrorInfo>(
-                new ApplicationErrorInfo {
-                    Message = "The email is already registered.",
-                    ErrorCode = "EmailAlreadyExists",
-                    StatusCode = 409
-                }
-            );
+            return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.EmailAlreadyUsed);
         }
         
         var (hash, salt) = Argon2Helper.HashPassword(password);

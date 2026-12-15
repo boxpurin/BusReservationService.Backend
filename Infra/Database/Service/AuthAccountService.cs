@@ -20,20 +20,12 @@ public class AuthUserAccountService(
         var accountUser = await accountUserQueryService.GetModelByEmailAsync(email);
         if (accountUser is null)
         {
-            return new Err<AccountUserModel, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                Message = "サインインに失敗しました。",
-                ErrorCode = "SIGN_IN_FAILED",
-                StatusCode = 401
-            });
+            return new Err<AccountUserModel, ApplicationErrorInfo>(ApplicationServiceError.SignInFailed);
         }
 
         if(!Argon2Helper.VerifyPassword(password, accountUser.PasswordHash, accountUser.PasswordSalt))
         {
-            return new Err<AccountUserModel, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                Message = "サインインに失敗しました。",
-                ErrorCode = "SIGN_IN_FAILED",
-                StatusCode = 401
-            });
+            return new Err<AccountUserModel, ApplicationErrorInfo>(ApplicationServiceError.SignInFailed);
         }
 
         return new Ok<AccountUserModel, ApplicationErrorInfo>(accountUser);

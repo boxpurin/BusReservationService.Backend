@@ -29,22 +29,14 @@ public class OnboardUserProfileService(
             if (account is null)
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                    Message = "The account was not found.",
-                    ErrorCode = "AccountNotFound",
-                    StatusCode = 404
-                });
+                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.AccountNotFound);
             }
 
             // すでにユーザー情報が追加されているアカウントIDなのかを確認する
             if (await userRepository.ExistByAccountIdAsync(account.Id))
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                    Message = "The user profile already exists for this account.",
-                    ErrorCode = "UserAlreadyExists",
-                    StatusCode = 409
-                });
+                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.UserAlreadyExists);
             }
         
             // ユーザーの登録
@@ -62,11 +54,7 @@ public class OnboardUserProfileService(
             if (user is null)
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, ApplicationErrorInfo>(new ApplicationErrorInfo{
-                    Message = "Failed to create the user profile.",
-                    ErrorCode = "UserCreationFailed",
-                    StatusCode = 500
-                });
+                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.InternalServerError);
             }
 
             // アカウントの有効化

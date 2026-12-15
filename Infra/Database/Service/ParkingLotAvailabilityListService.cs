@@ -19,12 +19,7 @@ public class ParkingLotAvailabilityListService(
             var parkingLot = await parkingLotRepository.FindByParkingLotIdAsync(parkingLotId);
             if (parkingLot == null)
             {
-                return new Err<ParkingLotAvailability, ApplicationErrorInfo>(
-                    new ApplicationErrorInfo {
-                        Message = $"Parking lot with ID {parkingLotId} not found.",
-                        ErrorCode = "PARKING_LOT_NOT_FOUND",
-                        StatusCode = 404
-                    });
+                return new Err<ParkingLotAvailability, ApplicationErrorInfo>(ApplicationServiceError.ParkingLotNotFound);
             }
 
             var availability = new ParkingLotAvailability
