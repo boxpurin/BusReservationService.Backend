@@ -16,7 +16,7 @@ public class AdministratorReservationCommandService(
     IUnitOfWork unit) : IAdministratorReservationCommandService
 {
 
-    public async Task<ApplicationResult<int, Error>> DeleteReservationAsync(Guid adminAccountId, Guid reservationId)
+    public async Task<ApplicationResult<int, ApplicationErrorInfo>> DeleteReservationAsync(Guid adminAccountId, Guid reservationId)
     {
 
         await unit.BeginAsync();
@@ -27,7 +27,7 @@ public class AdministratorReservationCommandService(
 
             if (adminAccount is null)
             {
-                return new Err<int, Error>(new Error{
+                return new Err<int, ApplicationErrorInfo>(new ApplicationErrorInfo{
                     Message = "Unauthorized",
                     ErrorCode = "UNAUTHORIZED_ACCOUNT",
                     StatusCode = 401 }
@@ -36,7 +36,7 @@ public class AdministratorReservationCommandService(
 
             if (adminAccount.AccountRole != AccountRole.Admin)
             {
-                return new Err<int, Error>(new Error{
+                return new Err<int, ApplicationErrorInfo>(new ApplicationErrorInfo{
                     Message = "Forbidden",
                     ErrorCode = "FORBIDDEN",
                     StatusCode = 403 }
@@ -47,7 +47,7 @@ public class AdministratorReservationCommandService(
             if (lockedReservation is null)
             {
                 await unit.RollbackAsync();
-                return new Err<int, Error>(new Error{
+                return new Err<int, ApplicationErrorInfo>(new ApplicationErrorInfo{
                     Message = "Reservation not found",
                     ErrorCode = "RESERVATION_NOT_FOUND",
                     StatusCode = 404 }
@@ -58,7 +58,7 @@ public class AdministratorReservationCommandService(
 
             await unit.CommitAsync();
 
-            return new Ok<int, Error>(result ? 1 : 0);
+            return new Ok<int, ApplicationErrorInfo>(result ? 1 : 0);
         }
         catch
         {

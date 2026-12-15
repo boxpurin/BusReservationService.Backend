@@ -12,15 +12,15 @@ public class ParkingLotAvailabilityListService(
     ParkingLotAvailabilityOptions options
     ) : IParkingLotAvailabilityListService
 {
-    public async Task<ApplicationResult<ParkingLotAvailability, Error>> GetDailyAvailabilityAsync(Guid parkingLotId, DateOnly date)
+    public async Task<ApplicationResult<ParkingLotAvailability, ApplicationErrorInfo>> GetDailyAvailabilityAsync(Guid parkingLotId, DateOnly date)
     {
         try
         {
             var parkingLot = await parkingLotRepository.FindByParkingLotIdAsync(parkingLotId);
             if (parkingLot == null)
             {
-                return new Err<ParkingLotAvailability, Error>(
-                    new Error {
+                return new Err<ParkingLotAvailability, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo {
                         Message = $"Parking lot with ID {parkingLotId} not found.",
                         ErrorCode = "PARKING_LOT_NOT_FOUND",
                         StatusCode = 404
@@ -65,7 +65,7 @@ public class ParkingLotAvailabilityListService(
             
             availability = availability with { AvailabilitySlots = slots };
 
-            return new Ok<ParkingLotAvailability, Error>(availability);
+            return new Ok<ParkingLotAvailability, ApplicationErrorInfo>(availability);
         }
         catch
         {

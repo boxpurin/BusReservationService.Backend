@@ -6,7 +6,7 @@ namespace BusReservationService.Services.Interface;
 
 public interface IReservationCommandService
 {
-    Task<ApplicationResult<ReservationEntity, Error>> CreateReservationAsync(
+    Task<ApplicationResult<ReservationEntity, ApplicationErrorInfo>> CreateReservationAsync(
         Guid accountId,
         Guid parkingLotId,
         DateTimeOffset IncomingDate,
@@ -14,7 +14,7 @@ public interface IReservationCommandService
         string BusCompany
     );
 
-    Task<ApplicationResult<ReservationEntity, Error>> UpdateReservationAsync(
+    Task<ApplicationResult<ReservationEntity, ApplicationErrorInfo>> UpdateReservationAsync(
         Guid accountId,
         Guid reservationId,
         Guid updateToParkingLotId,
@@ -24,7 +24,7 @@ public interface IReservationCommandService
     );
 
 
-    Task<ApplicationResult<ReservationEntity, Error>> CancelReservationAsync(
+    Task<ApplicationResult<ReservationEntity, ApplicationErrorInfo>> CancelReservationAsync(
         Guid accountId,
         Guid reservationId
     );

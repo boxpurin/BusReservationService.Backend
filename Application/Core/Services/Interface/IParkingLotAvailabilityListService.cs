@@ -6,7 +6,7 @@ namespace BusReservationService.Application.Core.Services.Interface;
 
 public interface IParkingLotAvailabilityListService
 {
-    Task<ApplicationResult<ParkingLotAvailability, Error>> GetDailyAvailabilityAsync(Guid parkingLotId, DateOnly date);
+    Task<ApplicationResult<ParkingLotAvailability, ApplicationErrorInfo>> GetDailyAvailabilityAsync(Guid parkingLotId, DateOnly date);
 }
 
 public sealed class ParkingLotAvailabilityOptions

@@ -6,5 +6,5 @@ namespace BusReservationService.Services.Interface;
 
 public interface IUserProfileQueryService
 {
-    Task<ApplicationResult<UserProfile, Error>> GetUserProfileByAccountIdAsync(Guid accountId);
+    Task<ApplicationResult<UserProfile, ApplicationErrorInfo>> GetUserProfileByAccountIdAsync(Guid accountId);
 }

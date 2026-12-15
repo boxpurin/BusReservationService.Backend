@@ -16,7 +16,7 @@ public class UserProfileCommandService(
     IAccountRepository accountRepository
 ) : IUserProfileCommandService
 {
-    public async Task<ApplicationResult<UserProfile, Error>> UpdateUserProfileAsync(UpdateUserProfileDto dto)
+    public async Task<ApplicationResult<UserProfile, ApplicationErrorInfo>> UpdateUserProfileAsync(UpdateUserProfileDto dto)
     {
         try
         {
@@ -26,7 +26,7 @@ public class UserProfileCommandService(
             if (account == null)
             {
                 await session.RollbackAsync();
-                return new Err<UserProfile, Error>(new Error
+                return new Err<UserProfile, ApplicationErrorInfo>(new ApplicationErrorInfo
                 {
                     Message = "Account not found.",
                     ErrorCode = "ACCOUNT_NOT_FOUND",
@@ -41,7 +41,7 @@ public class UserProfileCommandService(
 
             await session.CommitAsync();
 
-            return new Ok<UserProfile, Error>(new UserProfile
+            return new Ok<UserProfile, ApplicationErrorInfo>(new UserProfile
             {
                 FirstName = updatedUser.FirstName,
                 LastName = updatedUser.LastName,
@@ -54,7 +54,7 @@ public class UserProfileCommandService(
         catch
         {
             await session.RollbackAsync();
-            return new Err<UserProfile, Error>(new Error
+            return new Err<UserProfile, ApplicationErrorInfo>(new ApplicationErrorInfo
             {
                 Message = "An internal server error occurred.",
                 ErrorCode = "INTERNAL_SERVER_ERROR",

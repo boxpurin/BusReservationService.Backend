@@ -22,7 +22,7 @@ internal class Signup(
     public override async Task HandleAsync(SignupRequest req, CancellationToken c)
     {
         var result = await registrationAccountService.RegistrationAccountAsync(req.Email, req.Password);
-        if(result is Err<AccountModel, Error> err)
+        if(result is Err<AccountModel, ApplicationErrorInfo> err)
         {
             AddError(err.Value.Message, err.Value.ErrorCode);
             await Send.ErrorsAsync(err.Value.StatusCode);

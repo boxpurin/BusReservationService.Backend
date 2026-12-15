@@ -14,7 +14,7 @@ public class UserProfileQueryService(
     IUserRepository userRepository
 ) : IUserProfileQueryService
 {
-    public async Task<ApplicationResult<UserProfile, Error>> GetUserProfileByAccountIdAsync(Guid accountId)
+    public async Task<ApplicationResult<UserProfile, ApplicationErrorInfo>> GetUserProfileByAccountIdAsync(Guid accountId)
     {
         try
         {
@@ -22,7 +22,7 @@ public class UserProfileQueryService(
             var user = await userRepository.FindByAccountIdAsync(accountId);
             if (user == null)
             {
-                return new Err<UserProfile, Error>(new Error
+                return new Err<UserProfile, ApplicationErrorInfo>(new ApplicationErrorInfo
                 {
                     Message = "User not found.",
                     ErrorCode = "USER_NOT_FOUND",
@@ -32,7 +32,7 @@ public class UserProfileQueryService(
 
             await session.CommitAsync();
 
-            return new Ok<UserProfile, Error>(new UserProfile
+            return new Ok<UserProfile, ApplicationErrorInfo>(new UserProfile
             {
                 FirstName = user.FirstName,
                 LastName = user.LastName,
@@ -44,7 +44,7 @@ public class UserProfileQueryService(
         }
         catch
         {
-            return new Err<UserProfile, Error>(new Error
+            return new Err<UserProfile, ApplicationErrorInfo>(new ApplicationErrorInfo
             {
                 Message = "An internal server error occurred.",
                 ErrorCode = "INTERNAL_SERVER_ERROR",

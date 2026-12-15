@@ -31,7 +31,7 @@ internal class Signin(
     public override async Task HandleAsync(SignInRequest req, CancellationToken c)
     {
         var accountUserResult = await authAccountService.SignInAccountAsync(req.Email, req.Password);
-        if (accountUserResult is Err<AccountUserModel, Error> err)
+        if (accountUserResult is Err<AccountUserModel, ApplicationErrorInfo> err)
         {
             AddError(err.Value.Message, err.Value.ErrorCode);
             await Send.ErrorsAsync(err.Value.StatusCode);

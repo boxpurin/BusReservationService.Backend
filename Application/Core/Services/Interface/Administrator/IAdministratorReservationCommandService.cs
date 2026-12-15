@@ -11,5 +11,5 @@ public interface IAdministratorReservationCommandService
     /// <param name="adminAccountId">操作を行う管理者のアカウントID</param>
     /// <param name="reservationId">削除する予約のID</param>
     /// <returns>削除結果</returns>
-    Task<ApplicationResult<int, Error>> DeleteReservationAsync(Guid adminAccountId, Guid reservationId);
+    Task<ApplicationResult<int, ApplicationErrorInfo>> DeleteReservationAsync(Guid adminAccountId, Guid reservationId);
 }

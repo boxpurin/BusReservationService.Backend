@@ -21,7 +21,7 @@ public class ReservationCommandService(
     IReservationRepository reservationRepository,
     IParkingLotRepository parkingLotRepository) : IReservationCommandService
 {
-    public async Task<ApplicationResult<ReservationEntity, Error>> CreateReservationAsync(
+    public async Task<ApplicationResult<ReservationEntity, ApplicationErrorInfo>> CreateReservationAsync(
         Guid accountId,
         Guid parkingLotId,
         DateTimeOffset IncomingDate,
@@ -31,8 +31,8 @@ public class ReservationCommandService(
     {
         if (IncomingDate >= OutgoingDate)
         {
-            return new Err<ReservationEntity, Error>(
-                new Error {
+            return new Err<ReservationEntity, ApplicationErrorInfo>(
+                new ApplicationErrorInfo {
                     Message = "Incoming date must be before outgoing date.",
                     ErrorCode = "INVALID_DATE_RANGE",
                     StatusCode = 400
@@ -49,8 +49,8 @@ public class ReservationCommandService(
             if (parkingLot == null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error {
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo {
                         Message = "Parking lot not found.",
                         ErrorCode = "PARKING_LOT_NOT_FOUND",
                         StatusCode = 404 }
@@ -64,8 +64,8 @@ public class ReservationCommandService(
             if (!CanReserve(parkingLot, overlaps, IncomingDate, OutgoingDate))
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error {
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo {
                         Message = "Cannot reserve the parking lot.",
                         ErrorCode = "CANNOT_RESERVE",
                         StatusCode = 409 }
@@ -89,7 +89,7 @@ public class ReservationCommandService(
             var reservation = await reservationRepository.AddAsync(entity);
             await session.CommitAsync();
 
-            return new Ok<ReservationEntity, Error>(reservation);
+            return new Ok<ReservationEntity, ApplicationErrorInfo>(reservation);
         }
         catch (Exception)
         {
@@ -98,7 +98,7 @@ public class ReservationCommandService(
         }
     }
 
-    public async Task<ApplicationResult<ReservationEntity, Error>> UpdateReservationAsync(
+    public async Task<ApplicationResult<ReservationEntity, ApplicationErrorInfo>> UpdateReservationAsync(
         Guid accountId,
         Guid reservationId,
         Guid updatedToParkingLotId,
@@ -109,8 +109,8 @@ public class ReservationCommandService(
     {
         if (IncomingDate >= OutgoingDate)
         {
-            return new Err<ReservationEntity, Error>(
-                new Error {
+            return new Err<ReservationEntity, ApplicationErrorInfo>(
+                new ApplicationErrorInfo {
                     Message = "Incoming date must be before outgoing date.",
                     ErrorCode = "INVALID_DATE_RANGE",
                     StatusCode = 400
@@ -126,16 +126,16 @@ public class ReservationCommandService(
             if (reservation == null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error { Message = "Reservation not found.", ErrorCode = "RESERVATION_NOT_FOUND", StatusCode = 404 }
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo { Message = "Reservation not found.", ErrorCode = "RESERVATION_NOT_FOUND", StatusCode = 404 }
                 );
             }
 
             if (reservation.AccountId != accountId)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error {
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo {
                     Message = "Unauthorized to update this reservation.",
                     ErrorCode = "UNAUTHORIZED",
                     StatusCode = 403 }
@@ -155,8 +155,8 @@ public class ReservationCommandService(
                 if (idLocked == null)
                 {
                     await session.RollbackAsync();
-                    return new Err<ReservationEntity, Error>(
-                        new Error {
+                    return new Err<ReservationEntity, ApplicationErrorInfo>(
+                        new ApplicationErrorInfo {
                             Message = "Parking lot not found.",
                             ErrorCode = "PARKING_LOT_NOT_FOUND",
                             StatusCode = 404 }
@@ -174,8 +174,8 @@ public class ReservationCommandService(
             if (!CanReserve(targetParkingLot, overlaps, IncomingDate, OutgoingDate))
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error {
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo {
                         Message = "Cannot reserve the parking lot.",
                         ErrorCode = "CANNOT_RESERVE",
                         StatusCode = 409
@@ -197,7 +197,7 @@ public class ReservationCommandService(
             var updated = await reservationRepository.UpdateAsync(entity);
             await session.CommitAsync();
     
-            return new Ok<ReservationEntity, Error>(updated);
+            return new Ok<ReservationEntity, ApplicationErrorInfo>(updated);
         }
         catch (Exception)
         {
@@ -206,7 +206,7 @@ public class ReservationCommandService(
         }
     }
 
-    public async Task<ApplicationResult<ReservationEntity, Error>> CancelReservationAsync(Guid accountId, Guid reservationId)
+    public async Task<ApplicationResult<ReservationEntity, ApplicationErrorInfo>> CancelReservationAsync(Guid accountId, Guid reservationId)
     {
         await session.BeginAsync(IsolationLevel.ReadCommitted);
 
@@ -216,16 +216,16 @@ public class ReservationCommandService(
             if (reservation is null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error { Message = "Reservation not found.", ErrorCode = "RESERVATION_NOT_FOUND", StatusCode = 404 }
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo { Message = "Reservation not found.", ErrorCode = "RESERVATION_NOT_FOUND", StatusCode = 404 }
                 );
             }
 
             if (reservation.AccountId != accountId)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error { Message = "Unauthorized to cancel this reservation.", ErrorCode = "UNAUTHORIZED", StatusCode = 403 }
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo { Message = "Unauthorized to cancel this reservation.", ErrorCode = "UNAUTHORIZED", StatusCode = 403 }
                 );
             }
 
@@ -233,8 +233,8 @@ public class ReservationCommandService(
             if (parkingLot is null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, Error>(
-                    new Error {
+                return new Err<ReservationEntity, ApplicationErrorInfo>(
+                    new ApplicationErrorInfo {
                         Message = "Parking lot not found.",
                         ErrorCode = "PARKING_LOT_NOT_FOUND",
                         StatusCode = 404 }
@@ -256,7 +256,7 @@ public class ReservationCommandService(
             var updated = await reservationRepository.UpdateAsync(entity);
             await session.CommitAsync();
 
-            return new Ok<ReservationEntity, Error>(updated);
+            return new Ok<ReservationEntity, ApplicationErrorInfo>(updated);
         }
         catch(Exception)
         {

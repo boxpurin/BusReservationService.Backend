@@ -1,6 +1,6 @@
 namespace BusReservationService.Share.Utils.Error;
 
-public class Error
+public class ApplicationErrorInfo
 {
     public string Message { get; init; } = string.Empty;
     public string ErrorCode { get; init; } = string.Empty;

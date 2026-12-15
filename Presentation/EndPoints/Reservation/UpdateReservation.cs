@@ -29,7 +29,7 @@ internal class UpdateReservation(IReservationCommandService reservationCommandSe
             req.OutgoingDateTime,
             req.BusCampanyName);
 
-        if (result is Err<ReservationEntity, Error> err)
+        if (result is Err<ReservationEntity, ApplicationErrorInfo> err)
         {
             AddError(err.Value.Message, err.Value.ErrorCode);
             await Send.ErrorsAsync((int)err.Value.StatusCode);

@@ -20,7 +20,7 @@ internal class GetAvailabilityList(IParkingLotAvailabilityListService parkingLot
         // Implement the logic to get parking lot availability here
         var availability = await parkingLotAvailabilityService.GetDailyAvailabilityAsync(req.ParkingLotId, DateOnly.FromDateTime(req.DateTimeAt.UtcDateTime));
 
-        if(availability is Err<ParkingLotAvailability, Error> (var e) )
+        if(availability is Err<ParkingLotAvailability, ApplicationErrorInfo> (var e) )
         {
             AddError(e.Message, e.ErrorCode);
             await Send.ErrorsAsync(e.StatusCode, cancellation: ct);

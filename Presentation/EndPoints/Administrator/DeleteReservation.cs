@@ -26,7 +26,7 @@ internal class DeleteReservation(
             req.AccountId, req.ReservationId
         );
 
-        if (result is Err<int, Error>  (var err))
+        if (result is Err<int, ApplicationErrorInfo>  (var err))
         {
             AddError(err.Message, err.ErrorCode);
             await Send.ErrorsAsync(err.StatusCode, ct);
