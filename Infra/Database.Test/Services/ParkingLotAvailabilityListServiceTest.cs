@@ -163,10 +163,17 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
     }
     
     [Theory]
-    [InlineData(30)]
-    [InlineData(60)]
+    [InlineData(15, 15, 15)]
+    [InlineData(30, 0, 15)]
+    [InlineData(15, 0, 30)]
+    [InlineData(30, 0, 30)]
+    [InlineData(30, 0, 60)]
+    [InlineData(60, 0, 30)]
+    [InlineData(60, 0, 60)]
     public async Task Expected_ReservedCount_Per_Slot_With_Overlapping_And_Boundary_Reservations_Test(
-        int slotIntervalMinutes)
+        int slotIntervalMinutes,
+        int incomingBufferMinutes,
+        int outgoingBufferMinutes)
     {
         var (account, parkingLot, testDt) = await SeedAccountAndParkingLotAsync();
         var arrange = async () => {
@@ -222,7 +229,9 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
 
         var options = new ParkingLotAvailabilityOptions
         {
-            SlotInterval = TimeSpan.FromMinutes(slotIntervalMinutes)
+            SlotInterval = TimeSpan.FromMinutes(slotIntervalMinutes),
+            IncomingBuffer = TimeSpan.FromMinutes(incomingBufferMinutes),
+            OutgoingBuffer = TimeSpan.FromMinutes(outgoingBufferMinutes)
         };
 
         IParkingLotAvailabilityListService service = new ParkingLotAvailabilityListService(
@@ -241,9 +250,26 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
             expectedMaxCapacity: 3,
             (startTime, endTime) =>
             {
-                if (startTime.Hour >= 4 && startTime.Hour < 8) return 1;
-                if (startTime.Hour >= 8 && startTime.Hour < 16) return 2;
-                if (startTime.Hour >= 16 && startTime.Hour < 20) return 1;
+                if (TimeOfDayBetween(startTime,
+                new TimeSpan(4, 0, 0).Subtract(TimeSpan.FromMinutes(incomingBufferMinutes)), // 1台目の入庫バッファ
+                new TimeSpan(8, 0, 0).Subtract(TimeSpan.FromMinutes(incomingBufferMinutes))) // 2台目の入庫バッファ
+                ) return 1;
+                if (TimeOfDayBetween(startTime,
+                new TimeSpan(8, 0, 0).Subtract(TimeSpan.FromMinutes(incomingBufferMinutes)), // 2台目の入庫バッファ
+                new TimeSpan(12, 0, 0).Subtract(TimeSpan.FromMinutes(incomingBufferMinutes))) // 3台目の入庫バッファ
+                ) return 2;
+                if (TimeOfDayBetween(startTime,
+                new TimeSpan(12, 0, 0).Subtract(TimeSpan.FromMinutes(incomingBufferMinutes)), // 3台目の入庫バッファ
+                new TimeSpan(12, 0, 0).Add(TimeSpan.FromMinutes(outgoingBufferMinutes))) // 1台目の出庫バッファ
+                ) return 3;
+                if (TimeOfDayBetween(startTime,
+                new TimeSpan(12, 0, 0).Add(TimeSpan.FromMinutes(outgoingBufferMinutes)), // 1台目の出庫バッファ
+                new TimeSpan(16, 0, 0).Add(TimeSpan.FromMinutes(outgoingBufferMinutes))) // 2台目の出庫バッファ
+                ) return 2;
+                if (TimeOfDayBetween(startTime,
+                new TimeSpan(16, 0, 0).Add(TimeSpan.FromMinutes(outgoingBufferMinutes)), // 2台目の出庫バッファ
+                new TimeSpan(20, 0, 0).Add(TimeSpan.FromMinutes(outgoingBufferMinutes))) // 3台目の出庫バッファ
+                ) return 1;
                 return 0;
             }
         );
@@ -305,7 +331,10 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
 
         var options = new ParkingLotAvailabilityOptions
         {
-            SlotInterval = TimeSpan.FromMinutes(30)
+            SlotInterval = TimeSpan.FromMinutes(30),
+            IncomingBuffer = TimeSpan.FromMinutes(0),
+            OutgoingBuffer = TimeSpan.FromMinutes(30)
+            
         };
 
         IParkingLotAvailabilityListService service = new ParkingLotAvailabilityListService(
@@ -322,7 +351,20 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
         AssertSlotReservedCounts(
             availability,
             expectedMaxCapacity: 3,
-            (startTime, endTime) => 2
+            (startTime, endTime) =>
+            {
+                if (TimeOfDayBetween(startTime, TimeSpan.Zero, new TimeSpan(12, 0, 0))) return 2;
+                if (TimeOfDayBetween(startTime,
+                    new TimeSpan(12, 0, 0),
+                    new TimeSpan(12, 0, 0).Add(TimeSpan.FromMinutes(options.OutgoingBuffer.TotalMinutes)))
+                ) return 3;
+                if (TimeOfDayBetween(startTime,
+                    new TimeSpan(12, 0, 0).Add(TimeSpan.FromMinutes(options.OutgoingBuffer.TotalMinutes)),
+                    new TimeSpan(24, 0, 0))
+                ) return 2;
+                
+                return -1;
+            }
         );
     }
 
@@ -483,6 +525,11 @@ public class ParkingLotAvailabilityListServiceTest : IClassFixture<DatabaseFixtu
             await session.CommitAsync();
 
             return (a,parkingLot, dt);
+    }
+
+    public bool TimeOfDayBetween(DateTimeOffset time, TimeSpan start, TimeSpan end)
+    {
+        return time.TimeOfDay >= start && time.TimeOfDay < end;
     }
     
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
