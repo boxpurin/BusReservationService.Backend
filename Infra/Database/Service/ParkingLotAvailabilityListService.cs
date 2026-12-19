@@ -46,7 +46,8 @@ public class ParkingLotAvailabilityListService(
                 var slotEndTime = time.AddMinutes(availability.SlotIntervalMinutes.TotalMinutes);
 
                 var overlappingSlotReservations = overlappingReservations
-                    .Where(r => r.IncomingDateTime < slotEndTime && r.OutgoingDateTime > slotStartTime)
+                    .Where(r => r.IncomingDateTime.AddMinutes(-options.IncomingBuffer.TotalMinutes) < slotEndTime
+                    && r.OutgoingDateTime.AddMinutes(options.OutgoingBuffer.TotalMinutes) > slotStartTime)
                     .ToList();
 
                 slots.Add(new ParkingLotAvailabilitySlotModel
