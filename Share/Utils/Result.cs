@@ -3,7 +3,7 @@
 static public class ApplicationResult
 {
     public static OkToken<T> Ok<T>(T value) => new(value);
-    public static ErrToken<E> Err<E>(E value) => new(value);
+    public static ErrToken<E> Error<E>(E value) => new(value);
 }
 
 public abstract record ApplicationResult<T, E>
