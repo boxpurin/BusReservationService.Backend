@@ -79,7 +79,7 @@ public class ReservationCommandService(
             var reservation = await reservationRepository.AddAsync(entity);
             await session.CommitAsync();
 
-            return new Ok<ReservationEntity, ApplicationErrorInfo>(reservation);
+            return ApplicationResult.Ok(reservation);
         }
         catch (Exception)
         {
@@ -99,7 +99,7 @@ public class ReservationCommandService(
     {
         if (IncomingDate >= OutgoingDate)
         {
-            return new Err<ReservationEntity, ApplicationErrorInfo>(
+            return ApplicationResult.Error(
                 new ApplicationErrorInfo {
                     Message = "Incoming date must be before outgoing date.",
                     ErrorCode = "INVALID_DATE_RANGE",
@@ -116,13 +116,13 @@ public class ReservationCommandService(
             if (reservation == null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(ApplicationServiceError.ReservationNotFound);
+                return ApplicationResult.Error(ApplicationServiceError.ReservationNotFound);
             }
 
             if (reservation.AccountId != accountId)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(ApplicationServiceError.UnauthorizedReservationAccess);
+                return ApplicationResult.Error(ApplicationServiceError.UnauthorizedReservationAccess);
                     
             }
 
@@ -138,9 +138,7 @@ public class ReservationCommandService(
                 if (idLocked == null)
                 {
                     await session.RollbackAsync();
-                    return new Err<ReservationEntity, ApplicationErrorInfo>(
-                        ApplicationServiceError.ParkingLotNotFound
-                );
+                    return ApplicationResult.Error(ApplicationServiceError.ParkingLotNotFound);
                 }
                 lockedParkingLots.Add(id, idLocked);
             }
@@ -154,8 +152,7 @@ public class ReservationCommandService(
             if (!CanReserve(targetParkingLot, overlaps, IncomingDate, OutgoingDate))
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    ApplicationServiceError.CannotReserve);
+                return ApplicationResult.Error(ApplicationServiceError.CannotReserve);
             }
 
             var entity = ReservationEntity.FromSnapshot(
@@ -173,7 +170,7 @@ public class ReservationCommandService(
             var updated = await reservationRepository.UpdateAsync(entity);
             await session.CommitAsync();
     
-            return new Ok<ReservationEntity, ApplicationErrorInfo>(updated);
+            return ApplicationResult.Ok(updated);
         }
         catch (Exception)
         {
@@ -192,26 +189,20 @@ public class ReservationCommandService(
             if (reservation is null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    ApplicationServiceError.ReservationNotFound
-                );
+                return ApplicationResult.Error(ApplicationServiceError.ReservationNotFound);
             }
 
             if (reservation.AccountId != accountId)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    ApplicationServiceError.UnauthorizedReservationAccess
-                );
+                return ApplicationResult.Error(ApplicationServiceError.UnauthorizedReservationAccess);
             }
 
             var parkingLot = await  parkingLotRepository.FindByParkingLotIdForUpdateAsync(reservation.ParkingLotId);
             if (parkingLot is null)
             {
                 await session.RollbackAsync();
-                return new Err<ReservationEntity, ApplicationErrorInfo>(
-                    ApplicationServiceError.ParkingLotNotFound
-                );
+                return ApplicationResult.Error(ApplicationServiceError.ParkingLotNotFound);
             }
 
             var entity = ReservationEntity.FromSnapshot(
@@ -229,7 +220,7 @@ public class ReservationCommandService(
             var updated = await reservationRepository.UpdateAsync(entity);
             await session.CommitAsync();
 
-            return new Ok<ReservationEntity, ApplicationErrorInfo>(updated);
+            return ApplicationResult.Ok(updated);
         }
         catch(Exception)
         {

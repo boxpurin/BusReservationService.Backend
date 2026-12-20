@@ -24,7 +24,7 @@ public class ParkingLotCommandService(
 
                 if(parkingLot is null)
                 {
-                    return new Err<int, ApplicationErrorInfo>(ApplicationServiceError.ParkingLotNotFound);
+                    return ApplicationResult.Error(ApplicationServiceError.ParkingLotNotFound);
                 }
                 var overlapping = await reservationRepository.FindOverlappingByParkingLotIdAsync(
                     parkingLotId, datetime,
@@ -36,7 +36,7 @@ public class ParkingLotCommandService(
                 });
 
                 await session.CommitAsync();
-                return new Ok<int, ApplicationErrorInfo>(available);
+                return ApplicationResult.Ok(available);
             }
             catch
             {
@@ -50,10 +50,10 @@ public class ParkingLotCommandService(
         var availableResult = await CountAvailableReservationSpace(parkingLotId, datetime);
         if (availableResult is Err<int, ApplicationErrorInfo> (var va))
         {
-            return new Err<bool, ApplicationErrorInfo>(va);
+            return ApplicationResult.Error(va);
         }
 
         var count = availableResult.Unwrap();
-        return new Ok<bool, ApplicationErrorInfo>(count > 0);
+        return ApplicationResult.Ok(count > 0);
     }
 }

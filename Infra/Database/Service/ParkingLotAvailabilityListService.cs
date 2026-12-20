@@ -19,7 +19,7 @@ public class ParkingLotAvailabilityListService(
             var parkingLot = await parkingLotRepository.FindByParkingLotIdAsync(parkingLotId);
             if (parkingLot == null)
             {
-                return new Err<ParkingLotAvailability, ApplicationErrorInfo>(ApplicationServiceError.ParkingLotNotFound);
+                return ApplicationResult.Error(ApplicationServiceError.ParkingLotNotFound);
             }
 
             var availability = new ParkingLotAvailability
@@ -61,7 +61,7 @@ public class ParkingLotAvailabilityListService(
             
             availability = availability with { AvailabilitySlots = slots };
 
-            return new Ok<ParkingLotAvailability, ApplicationErrorInfo>(availability);
+            return ApplicationResult.Ok(availability);
         }
         catch
         {

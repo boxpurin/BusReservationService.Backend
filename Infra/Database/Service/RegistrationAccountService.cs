@@ -23,7 +23,7 @@ public class RegistrationAccountService(
         if(await accountRepository.IsExistByEmailAsync(email))
         {
             await session.RollbackAsync();
-            return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.EmailAlreadyUsed);
+            return ApplicationResult.Error(ApplicationServiceError.EmailAlreadyUsed);
         }
         
         var (hash, salt) = Argon2Helper.HashPassword(password);
@@ -36,7 +36,7 @@ public class RegistrationAccountService(
             var createdAccount = await accountRepository.AddAsync(newAccount);
             await session.CommitAsync();
 
-            return new Ok<AccountModel, ApplicationErrorInfo>(new AccountModel(createdAccount));
+            return ApplicationResult.Ok(new AccountModel(createdAccount));
         }
         catch
         {

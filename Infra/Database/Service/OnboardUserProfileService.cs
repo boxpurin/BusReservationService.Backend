@@ -29,14 +29,14 @@ public class OnboardUserProfileService(
             if (account is null)
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.AccountNotFound);
+                return ApplicationResult.Error(ApplicationServiceError.AccountNotFound);
             }
 
             // すでにユーザー情報が追加されているアカウントIDなのかを確認する
             if (await userRepository.ExistByAccountIdAsync(account.Id))
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.UserAlreadyExists);
+                return ApplicationResult.Error(ApplicationServiceError.UserAlreadyExists);
             }
         
             // ユーザーの登録
@@ -54,7 +54,7 @@ public class OnboardUserProfileService(
             if (user is null)
             {
                 await session.RollbackAsync();
-                return new Err<AccountModel, ApplicationErrorInfo>(ApplicationServiceError.InternalServerError);
+                return ApplicationResult.Error(ApplicationServiceError.InternalServerError);
             }
 
             // アカウントの有効化
@@ -65,7 +65,7 @@ public class OnboardUserProfileService(
 
             await session.CommitAsync();
 
-            return new Ok<AccountModel, ApplicationErrorInfo>(new AccountModel(updatedAccount));
+            return ApplicationResult.Ok(new AccountModel(updatedAccount));
         }
         catch
         {
