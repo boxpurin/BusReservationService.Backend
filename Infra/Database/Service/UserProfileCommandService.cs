@@ -26,7 +26,7 @@ public class UserProfileCommandService(
             if (account == null)
             {
                 await session.RollbackAsync();
-                return new Err<UserProfile, ApplicationErrorInfo>(
+                return ApplicationResult.Error(
                     ApplicationServiceError.AccountNotFound
                 );
             }
@@ -38,7 +38,7 @@ public class UserProfileCommandService(
 
             await session.CommitAsync();
 
-            return new Ok<UserProfile, ApplicationErrorInfo>(new UserProfile
+            return ApplicationResult.Ok(new UserProfile
             {
                 FirstName = updatedUser.FirstName,
                 LastName = updatedUser.LastName,
@@ -51,7 +51,7 @@ public class UserProfileCommandService(
         catch
         {
             await session.RollbackAsync();
-            return new Err<UserProfile, ApplicationErrorInfo>(
+            return ApplicationResult.Error(
                 ApplicationServiceError.InternalServerError
             );
         }

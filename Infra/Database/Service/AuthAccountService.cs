@@ -20,14 +20,14 @@ public class AuthUserAccountService(
         var accountUser = await accountUserQueryService.GetModelByEmailAsync(email);
         if (accountUser is null)
         {
-            return new Err<AccountUserModel, ApplicationErrorInfo>(ApplicationServiceError.SignInFailed);
+            return ApplicationResult.Error(ApplicationServiceError.SignInFailed);
         }
 
         if(!Argon2Helper.VerifyPassword(password, accountUser.PasswordHash, accountUser.PasswordSalt))
         {
-            return new Err<AccountUserModel, ApplicationErrorInfo>(ApplicationServiceError.SignInFailed);
+            return ApplicationResult.Error(ApplicationServiceError.SignInFailed);
         }
 
-        return new Ok<AccountUserModel, ApplicationErrorInfo>(accountUser);
+        return ApplicationResult.Ok(accountUser);
     }
 }

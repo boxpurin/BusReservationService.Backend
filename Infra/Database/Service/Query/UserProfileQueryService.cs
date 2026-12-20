@@ -22,14 +22,14 @@ public class UserProfileQueryService(
             var user = await userRepository.FindByAccountIdAsync(accountId);
             if (user == null)
             {
-                return new Err<UserProfile, ApplicationErrorInfo>(
+                return ApplicationResult.Error(
                     ApplicationServiceError.AccountNotFound
                 );
             }
 
             await session.CommitAsync();
 
-            return new Ok<UserProfile, ApplicationErrorInfo>(new UserProfile
+            return ApplicationResult.Ok(new UserProfile
             {
                 FirstName = user.FirstName,
                 LastName = user.LastName,
@@ -42,7 +42,7 @@ public class UserProfileQueryService(
         catch
         {
             await session.RollbackAsync();
-            return new Err<UserProfile, ApplicationErrorInfo>(
+            return ApplicationResult.Error(
                 ApplicationServiceError.InternalServerError
             );
         }

@@ -28,7 +28,7 @@ public class AdministratorReservationCommandService(
             if (adminAccount is null)
             {
                 await unit.RollbackAsync();
-                return new Err<int, ApplicationErrorInfo>(
+                return ApplicationResult.Error(
                     ApplicationServiceError.AccountNotFound
                 );
             }
@@ -36,7 +36,7 @@ public class AdministratorReservationCommandService(
             if (adminAccount.AccountRole != AccountRole.Admin)
             {
                 await unit.RollbackAsync();
-                return new Err<int, ApplicationErrorInfo>(
+                return ApplicationResult.Error(
                     ApplicationServiceError.Forbidden
                 );
             }
@@ -45,7 +45,7 @@ public class AdministratorReservationCommandService(
             if (lockedReservation is null)
             {
                 await unit.RollbackAsync();
-                return new Err<int, ApplicationErrorInfo>(
+                return ApplicationResult.Error(
                     ApplicationServiceError.ReservationNotFound
                 );
             }
@@ -54,12 +54,12 @@ public class AdministratorReservationCommandService(
 
             await unit.CommitAsync();
 
-            return new Ok<int, ApplicationErrorInfo>(result ? 1 : 0);
+            return ApplicationResult.Ok(result ? 1 : 0);
         }
         catch
         {
             await unit.RollbackAsync();
-            return new Err<int, ApplicationErrorInfo>(
+            return ApplicationResult.Error(
                 ApplicationServiceError.InternalServerError
             );
         }
